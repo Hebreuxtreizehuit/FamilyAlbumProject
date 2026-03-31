@@ -1,0 +1,14 @@
+{
+  "name": "Family Album PWA v3",
+  "short_name": "FamilyAlbum",
+  "description": "Professional cloud-ready family memory timeline",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f8ff",
+  "theme_color": "#6d5efc",
+  "lang": "en",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}

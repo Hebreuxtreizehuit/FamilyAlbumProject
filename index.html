@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6d5efc" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <title>Family Album PWA v3</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="lockScreen" class="modal hidden">
+    <div class="card modal-card">
+      <h2 id="lockTitle">Unlock Family Album</h2>
+      <p id="lockText">Enter your 4-digit PIN to continue.</p>
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" />
+      <div class="actions">
+        <button id="unlockBtn" class="primary">Unlock</button>
+        <button id="useDemoBtn">Use Demo PIN</button>
+      </div>
+      <small id="pinHint">Default PIN for first use: 1234</small>
+    </div>
+  </div>
+
+  <div id="authModal" class="modal hidden">
+    <div class="card modal-card auth-card">
+      <div class="row">
+        <h2 id="authTitle">Cloud Sync</h2>
+        <button id="closeAuthBtn">✕</button>
+      </div>
+      <p id="authText">Connect Firebase later to enable account login and cloud backup.</p>
+      <div class="grid two">
+        <label><span id="authEmailLabel">Email</span><input id="authEmail" type="email" placeholder="name@example.com" /></label>
+        <label><span id="authPasswordLabel">Password</span><input id="authPassword" type="password" placeholder="••••••••" /></label>
+      </div>
+      <div class="actions wrap">
+        <button id="signUpBtn" class="primary">Create account</button>
+        <button id="signInBtn">Sign in</button>
+        <button id="signOutBtn">Sign out</button>
+      </div>
+      <p class="muted" id="authStatusText">Firebase is not configured yet. The app will continue to work locally.</p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div>
+      <h1 id="appTitle">Family Album PWA v3</h1>
+      <p id="appSubtitle">Private family memory timeline • cloud-ready</p>
+    </div>
+    <div class="topbar-actions">
+      <button id="langBtn">FR</button>
+      <button id="themeBtn">🌙</button>
+      <button id="authBtn">☁️</button>
+      <button id="installBtn" class="primary hidden">Install</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <button class="nav-btn active" data-view="dashboard" id="navDashboard">Dashboard</button>
+      <button class="nav-btn" data-view="timeline" id="navTimeline">Timeline</button>
+      <button class="nav-btn" data-view="upload" id="navUpload">Upload</button>
+      <button class="nav-btn" data-view="children" id="navChildren">Children</button>
+      <button class="nav-btn" data-view="sharing" id="navSharing">Sharing</button>
+      <button class="nav-btn" data-view="settings" id="navSettings">Settings</button>
+      <button class="nav-btn" data-view="privacy" id="navPrivacy">Privacy</button>
+    </aside>
+
+    <section class="content">
+      <section id="dashboardView" class="view active">
+        <div class="hero card">
+          <div>
+            <h2 id="heroTitle">Preserve your family story beautifully</h2>
+            <p id="heroText">Save photos, short videos, voice notes, milestones, and optional cloud backups.</p>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><span id="statMemoriesLabel">Memories</span><strong id="memoryCount">0</strong></div>
+            <div class="stat"><span id="statChildrenLabel">Children</span><strong id="childCount">0</strong></div>
+            <div class="stat"><span id="statYearsLabel">Years</span><strong id="yearCount">0</strong></div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card">
+            <h3 id="quickAddTitle">Quick memory</h3>
+            <form id="quickMemoryForm">
+              <div class="grid two">
+                <label><span id="labelTitle">Title</span><input type="text" id="quickTitle" required /></label>
+                <label><span id="labelDate">Date</span><input type="date" id="quickDate" required /></label>
+              </div>
+              <div class="grid two">
+                <label><span id="labelChild">Child</span><select id="quickChild"></select></label>
+                <label><span id="labelType">Type</span><select id="quickType"><option value="note">Note</option><option value="photo">Photo</option><option value="video">Video</option><option value="voice">Voice note</option></select></label>
+              </div>
+              <label><span id="labelNote">Note</span><textarea id="quickNote" rows="4"></textarea></label>
+              <button class="primary" type="submit" id="saveMemoryBtn">Save memory</button>
+            </form>
+          </div>
+          <div class="card">
+            <h3 id="recentTitle">Recent memories</h3>
+            <div class="status-banner"><span id="syncBadge" class="badge">Local only</span><span id="lastSyncText" class="muted">No cloud sync yet</span></div>
+            <div id="recentList" class="stack"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="timelineView" class="view"><div class="card"><div class="row"><h2 id="timelineTitle">Timeline by year</h2><select id="yearFilter"></select></div><div id="timelineList" class="timeline"></div></div></section>
+
+      <section id="uploadView" class="view"><div class="card"><h2 id="uploadTitle">Upload center</h2><form id="uploadForm"><div class="grid two"><label><span id="uploadChildLabel">Child</span><select id="uploadChild"></select></label><label><span id="uploadDateLabel">Date</span><input type="date" id="uploadDate" required /></label></div><label><span id="uploadMemoryTitle">Title</span><input type="text" id="uploadTitleInput" required /></label><label><span id="uploadNoteLabel">Note</span><textarea id="uploadNote" rows="3"></textarea></label><label><span id="uploadFileLabel">Media file</span><input type="file" id="uploadFile" accept="image/*,video/*,audio/*" /></label><button class="primary" type="submit" id="uploadSaveBtn">Save upload</button></form><p class="muted" id="uploadHint">Files stay on your device unless you later connect Firebase storage.</p></div></section>
+
+      <section id="childrenView" class="view"><div class="grid two"><div class="card"><h2 id="childrenTitle">Child profiles</h2><form id="childForm"><div class="grid two"><label><span id="childNameLabel">Name</span><input type="text" id="childName" required /></label><label><span id="childBirthLabel">Birth year</span><input type="number" id="childBirthYear" min="1990" max="2100" required /></label></div><label><span id="childNotesLabel">Notes</span><textarea id="childNotes" rows="3"></textarea></label><button class="primary" type="submit" id="addChildBtn">Add child</button></form></div><div class="card"><h3 id="childProfilesTitle">Profiles</h3><div id="childList" class="stack"></div></div></div></section>
+
+      <section id="sharingView" class="view"><div class="grid two"><div class="card"><h2 id="sharingTitle">Family sharing plan</h2><label><span id="inviteEmailLabel">Invite email</span><input type="email" id="inviteEmail" placeholder="family@example.com" /></label><label><span id="inviteRoleLabel">Role</span><select id="inviteRole"><option value="viewer">Viewer</option><option value="editor">Editor</option><option value="admin">Admin</option></select></label><div class="actions wrap"><button id="saveInviteBtn" class="primary">Save invite locally</button><button id="exportInviteBtn">Export invite list</button></div><p class="muted" id="sharingHint">This prepares a professional sharing workflow before real cloud collaboration is switched on.</p></div><div class="card"><h3 id="sharingListTitle">Pending invites</h3><div id="inviteList" class="stack"></div></div></div></section>
+
+      <section id="settingsView" class="view"><div class="grid two"><div class="card"><h2 id="settingsTitle">Settings</h2><form id="settingsForm"><label><span id="pinLabel">4-digit PIN</span><input type="password" id="newPin" maxlength="4" inputmode="numeric" /></label><label><span id="familyNameLabel">Family name</span><input type="text" id="familyName" /></label><label class="checkbox"><input type="checkbox" id="autoLockToggle" /><span id="autoLockLabel">Enable lock screen on refresh</span></label><label class="checkbox"><input type="checkbox" id="cloudAutoBackupToggle" /><span id="cloudAutoBackupLabel">Auto backup when cloud is connected</span></label><button class="primary" type="submit" id="saveSettingsBtn">Save settings</button></form></div><div class="card"><h3 id="dataToolsTitle">Data tools</h3><div class="actions wrap"><button id="seedDemoBtn">Load demo data</button><button id="exportBtn">Export JSON</button><button id="importBtn">Import JSON</button><button id="syncNowBtn">Sync now</button><button id="clearBtn" class="danger">Clear all</button></div><input id="importFileInput" type="file" accept="application/json" class="hidden" /><p class="muted" id="storageText">This version is cloud-ready. Add your Firebase config to enable authentication and sync.</p></div></div></section>
+
+      <section id="privacyView" class="view"><div class="card prose"><h2 id="privacyTitle">Privacy and family safety</h2><p id="privacyText1">This app is designed for private family memories. In this starter version, data stays on your device unless you intentionally connect Firebase and enable cloud sync.</p><p id="privacyText2">Before publishing, you should add your own privacy policy URL and describe exactly what data is collected, where it is stored, and who can access it.</p><p id="privacyText3">Recommended next step: use Firebase Authentication, Firestore, and Storage with strong security rules and private access by signed-in user.</p></div></section>
+    </section>
+  </main>
+
+  <template id="memoryTemplate"><article class="memory-item"><div class="memory-meta"><strong class="memory-title"></strong><span class="badge memory-type"></span></div><div class="muted memory-sub"></div><p class="memory-note"></p><div class="memory-media"></div></article></template>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
